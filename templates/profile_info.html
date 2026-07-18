@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Profile - {{ user.full_name }}{% endblock %}
+
+{% block content %}
+
+    <div class="profile-page">
+        <div class="profile-card">
+            <div class="profile-header">
+                <div class="profile-icon">
+                    <i class="bi bi-person-circle"></i>
+                </div>
+                <h2>{{ user.full_name }}</h2>
+                <p>Manage your account information</p>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="section">
+                    <h3>
+                        <i class="bi bi-person"></i>
+                        Personal Information
+                    </h3>
+                    {{ user_form.as_p }}
+                </div>
+                <div class="section">
+                    <h3>
+                        <i class="bi bi-telephone"></i>
+                        Phone Numbers
+                    </h3>
+                    {{ phone_forms.management_form }}
+                    {% for form in phone_forms %}
+                        <div class="inner-card">
+                        {% if forloop.last %}
+                            <p class="text-muted">
+                                You can add another phone number here.
+                            </p>
+                        {% endif %}
+                            {{ form.as_p }}
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="section">
+                    <h3>
+                        <i class="bi bi-geo-alt"></i>
+                        Shipping Addresses
+                    </h3>
+                    {{ address_forms.management_form }}
+                    {% for form in address_forms %}
+                    <div class="inner-card">
+                        <div class="row">
+                            {% if forloop.last %}
+                                <p class="text-muted">
+                                    You can add another address here.
+                                </p>
+                            {% endif %}
+                            <div class="col-md-6">
+                                <label>Country</label>
+                                {{ form.country }}
+                            </div>
+                            <div class="col-md-6">
+                                <label>City</label>
+                                {{ form.city }}
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <label>Street</label>
+                            {{ form.street }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <button class="save-btn">
+                    Save Changes
+                </button>
+            </form>
+        </div>
+    </div>
+    <style>
+        .profile-page{
+        min-height:80vh;
+        display:flex;
+        justify-content:center;
+        padding:40px 20px;
+    }
+    .profile-card{
+        width:100%;
+        max-width:900px;
+        background:white;
+        border-radius:30px;
+        padding:40px;
+        box-shadow:0 20px 50px rgba(0,0,0,.07);
+    }
+    .profile-header{
+        text-align:center;
+        margin-bottom:35px;
+    }
+    .profile-icon{
+        width:90px;
+        height:90px;
+        border-radius:50%;
+        background:#f5efe8;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        margin:auto;
+    }
+    .profile-icon i{
+        font-size:50px;
+        color:#8e7d67;
+    }
+    .profile-header h2{
+        margin-top:15px;
+        color : #472902;
+        font-weight:700;
+    }
+    .profile-header p{
+        color:#807368;
+    }
+    .section{
+        margin-top:35px;
+        padding-bottom:25px;
+        border-bottom:1px solid #eee;
+    }
+    .section h3{
+        font-size:20px;
+        margin-bottom:20px;
+        color:#70593a
+    }
+    .section h3 i{
+        color:#8e7d67;
+        margin-right:8px;
+    }
+    .inner-card{
+        background:#faf8f5;
+        padding:20px;
+        border-radius:20px;
+        margin-bottom:15px;
+    }
+    form input,
+    form select,
+    form textarea{
+        width:100%;
+        padding:12px;
+        border-radius:12px;
+        border:1px solid #ddd;
+    }
+    form label{
+        width:100%;
+    }
+    form input:focus,
+    form select:focus,
+    form textarea:focus{
+        outline:none;
+        border-color:#8e7d67;
+    }
+    .save-btn{
+        width:50%;
+        margin-top:30px;
+        height:50px;
+        border:none;
+        border-radius:20px;
+        background:#422805;
+        color:white;
+        font-size:17px;
+        font-weight:600;
+        transition:.3s;
+        display:block;
+        margin-left:auto;
+        margin-right:auto;
+    }
+    .save-btn:hover{
+        background:#684210;
+        transform:translateY(-3px);
+    }
+    </style>
+
+{% endblock %}

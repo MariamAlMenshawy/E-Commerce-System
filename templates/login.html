@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}log in{% endblock %}
+
+{% block navbar %}
+{% endblock %}
+
+{% block content %}
+    
+   <div class="form-card">
+    <h1>Log in</h1>
+    <form method="post"  class="form" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% include 'includes/form.html' %}
+        <button type="submit" class="submit-btn">Login</button>
+    </form>
+    <div class="login-link">
+        Create New Account <a href="{% url 'signup' %}">Sign Up</a>
+    </div>
+</div>
+{%endblock%}
+

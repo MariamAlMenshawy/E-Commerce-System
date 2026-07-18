@@ -1,0 +1,268 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Product Details{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+    <div class="product-details">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-5">
+                <div class="image-card">
+                    <img src="{{ productVariant.image.url }}" >
+                </div>
+            </div>
+            <form method="post" class="col-lg-7">
+                {% csrf_token %}
+                <span class="category-badge">
+                    {{ productVariant.product.gender }}
+                </span>
+                <h2 class="product-title">
+                    {{ productVariant.product.name }}
+                </h2>
+                <p class="product-description">
+                    {{ productVariant.product.description }}
+                </p>
+                <h3 class="price">
+                    {{ productVariant.price }} EGP
+                </h3>
+                <hr>
+                <div class="option-group">
+                    <h5>Colors</h5>
+                    <div class="colors">
+                        {% for color in colors %}
+                        <a href="?color={{ color }}" class="color-btn 
+                           {% if color == productVariant.color %}
+                           active
+                           {% endif %}">
+                            {{ color }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="option-group">
+                    <h5>Sizes</h5>
+                    <div class="sizes">
+                        {% for variant in productVariants %}
+                        <button type="button"
+                        class="size-btn
+                        {% if variant.id == productVariant.id %}
+                        active
+                        {% endif %}">
+                            {{ variant.size }}
+                        </button>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="option-group">
+                    <h5>Quantity</h5>
+                    <div class="quantity">
+                        <button type="button"
+                        class="qty-btn"
+                        onclick="decrementQty()">
+                            -
+                        </button>
+                        <input type="number" id="product-qty" name="quantity" value="1" min="1" readonly>
+                        <button type="button"
+                        class="qty-btn"
+                        onclick="incrementQty()">
+                            +
+                        </button>
+                    </div>
+                </div>
+                <div class="action-buttons">
+                    <button type="submit"
+                    class="cart-btn">
+                        <i class="bi bi-bag-plus"></i>
+                        Add To Cart
+                    </button>
+                    <button type="button"
+                    class="wish-btn">
+                        <i class="bi bi-heart"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+
+.product-details{
+    background:white;
+    width:85%;
+    max-width:900px;
+    margin:auto;
+    padding:30px;
+    border-radius:25px;
+    box-shadow:0 10px 30px rgba(0,0,0,.06);
+    border:1px solid #eae5df;
+}
+
+.image-card{
+    background:#faf8f5;
+    border-radius:22px;
+    overflow:hidden;
+}
+
+.image-card img{
+    width:100%;
+    height:400px;
+    object-fit:cover;
+    transition:.4s;
+}
+
+.image-card:hover img{
+    transform:scale(1.04);
+}
+
+.category-badge{
+    display:inline-block;
+    padding:6px 14px;
+    background:#f3ece5;
+    color:#6d4c2d;
+    border-radius:20px;
+    font-size:12px;
+    margin-bottom:15px;
+}
+
+.product-title{
+    color:#4e3629;
+    font-weight:700;
+    font-size:28px;
+    margin-bottom:10px;
+}
+
+.product-description{
+    color:#7d7369;
+    line-height:1.7;
+    font-size:14px;
+}
+
+.price{
+    color:#4e3629;
+    font-size:24px;
+    font-weight:700;
+    margin:20px 0;
+}
+
+.option-group{
+    margin-top:20px;
+}
+
+.option-group h5{
+    color:#4e3629;
+    font-size:16px;
+    margin-bottom:12px;
+}
+
+.colors{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.color-btn{
+    text-decoration:none;
+    background:#f4efe9;
+    color:#4e3629;
+    padding:8px 18px;
+    border-radius:25px;
+    border:1px solid #ddd;
+    font-size:14px;
+    transition:.3s;
+}
+.color-btn:hover,
+.color-btn.active{
+    background:#4e3629;
+    color:white;
+}
+.sizes{
+    display:flex;
+    gap:10px;
+}
+.size-btn{
+    width:45px;
+    height:45px;
+    border:none;
+    border-radius:12px;
+    background:#f4efe9;
+    color:#4e3629;
+}
+
+.size-btn:hover,
+.size-btn.active{
+    background:#4e3629;
+    color:white;
+}
+
+.quantity{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.qty-btn{
+    width:38px;
+    height:38px;
+    border:none;
+    border-radius:10px;
+    background:#f3ece5;
+    font-size:18px;
+}
+.quantity input{
+    width:60px;
+    height:38px;
+    text-align:center;
+    border-radius:10px;
+    border:1px solid #ddd;
+}
+
+.action-buttons{
+    display:flex;
+    gap:12px;
+    margin-top:30px;
+}
+
+.cart-btn{
+    flex:1;
+    height:50px;
+    border:none;
+    border-radius:14px;
+    background:#4e3629;
+    color:white;
+    font-weight:600;
+    transition:.3s;
+}
+.cart-btn:hover{
+    background:#6b4a35;
+}
+.wish-btn{
+    width:50px;
+    height:50px;
+    border:none;
+    border-radius:14px;
+    background:#f3ece5;
+    color:#4e3629;
+    font-size:18px;
+}
+.wish-btn:hover{
+    background:#e7ddd4;
+}
+</style>
+
+<script>
+    function incrementQty(){
+        let input = document.getElementById("product-qty");
+        input.value = parseInt(input.value)+1;
+    }
+    function decrementQty(){
+        let input = document.getElementById("product-qty");
+        if(parseInt(input.value)>1){
+            input.value = parseInt(input.value)-1;
+        }
+    }
+</script>
+
+{% endblock %}
