@@ -1,5 +1,6 @@
 from django.db import models
 from django.conf import settings
+from accounts.models import ShippingAddresses
 
 # Create your models here.
 
@@ -14,7 +15,7 @@ class Coupon(models.Model):
     created_at=models.DateTimeField(auto_now_add=True)
     expire_date=models.DateTimeField()
     is_active=models.BooleanField(default=True)
-    per_user_limit = models.PositiveIntegerField(default=0) 
+    per_user_limit = models.PositiveIntegerField(default=1) 
 
     def __str__(self):
         return self.code
@@ -25,6 +26,8 @@ class Product(models.Model):
         ('boys', 'Boys'),
         ('girls', 'Girls'),
         ('unisex', 'Unisex'),
+        ('men', 'Men'),
+        ('women','Women')
     ]
     name=models.CharField(max_length=50)
     description=models.TextField()
@@ -48,15 +51,44 @@ class Order(models.Model):
         ('shipped', 'Shipped'),
         ('delivered','Delivered')
     ]
+    CITY_PRICES = {
+        'Cairo': 50,
+        'Giza': 50 ,
+        'Dakahlia': 40,
+        'Damietta': 40,
+        'Alexandria': 60 ,
+        'Sharkia': 50,
+        'Qalyubia': 45,
+        'Beheira': 45,
+        'Menofia': 50,
+        'Fayoum': 60,
+        'Minya': 60,
+        'Asyut': 60,
+        'Sohag': 70,
+        'Beni Suef': 70,
+        'Red Sea': 70,
+        'New Valley': 65,
+        'Luxor': 80,
+        'Qena': 80,
+        'Aswan': 120,
+        'Ismailia': 60,
+        'Suez': 60,
+        'North Sinai': 70,
+        'South Sinai': 75,
+    }
     user=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.CASCADE,related_name='orders')
     coupon=models.ForeignKey(Coupon,on_delete=models.SET_NULL, null=True,blank=True)
+    discount = models.DecimalField(max_digits=10,decimal_places=2,default=0)
     status=models.CharField(max_length=10,choices=STATUS_CHOICES,default='pending')
     created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(null=True)
+    updated_at = models.DateTimeField(auto_now=True)
     total_price = models.DecimalField(max_digits=10, decimal_places=2)
-
+    items_count = models.PositiveIntegerField(default=0)
+    shipping_price = models.DecimalField(max_digits=10,decimal_places=2, default=0)
+    shipping_address = models.ForeignKey(ShippingAddresses,on_delete=models.PROTECT,null=True,blank=True)
+    
 class OrderItem(models.Model):
-    order=models.ForeignKey(Order,on_delete=models.CASCADE)
+    order=models.ForeignKey(Order,on_delete=models.CASCADE,related_name='items')
     productVariant=models.ForeignKey(ProductVariant,on_delete=models.CASCADE)
     quantity=models.PositiveIntegerField(default=1)
     price = models.DecimalField(max_digits=10, decimal_places=2)
@@ -65,10 +97,10 @@ class OrderItem(models.Model):
 class Cart(models.Model):
     user=models.OneToOneField(settings.AUTH_USER_MODEL,on_delete=models.CASCADE,related_name='cart')
     created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(null=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
 class CartItem(models.Model):
-    cart=models.ForeignKey(Cart,on_delete=models.CASCADE)
+    cart=models.ForeignKey(Cart,on_delete=models.CASCADE,related_name='items')
     productVariant=models.ForeignKey(ProductVariant,on_delete=models.CASCADE)
     quantity=models.PositiveIntegerField(default=1)
     price = models.DecimalField(max_digits=10, decimal_places=2)

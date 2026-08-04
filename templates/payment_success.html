@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Payment Success
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container py-5 text-center">
+
+    <h2 class="text-success">
+        Payment Successful 🎉
+    </h2>
+
+    <p class="mt-3">
+        Your order has been paid successfully.
+    </p>
+
+    <div class="card mt-4 p-4">
+
+        <h5>
+            Order #{{ order.id }}
+        </h5>
+
+        <p>
+            Status:
+            {{ order.status }}
+        </p>
+
+        <p>
+            Total:
+            {{ order.total_price }} EGP
+        </p>
+
+    </div>
+
+
+    <a href="{% url 'order_details' order.id %}" 
+       class="btn btn-primary mt-3">
+
+        View Order Details
+
+    </a>
+
+</div>
+<style>
+    .btn-primary{
+
+    width:230px;
+
+    height:60px;
+
+    border:none;
+
+    border-radius:20px;
+
+    background:#603313;
+
+    color:#fafafa;
+
+    font-size:23px;
+
+}
+.btn-primary:hover{
+
+    background:#77593e;
+
+    color:white;
+
+}
+</style>
+{% endblock %}

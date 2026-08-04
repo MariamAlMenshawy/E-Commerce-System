@@ -1,0 +1,528 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Shopping Cart{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <h2 class="cart-title mb-4">
+        Shopping Cart
+    </h2>
+
+
+    <div class="row g-4">
+
+        <!-- Cart Items -->
+        <div class="col-lg-8">
+
+            <div class="cart-box">
+
+                {% for item in cart_items %}
+
+                <form method="post" action="{% url 'update_product_in_cart' item.productVariant.id %}" >
+                    {% csrf_token %}
+                <div class="cart-item">
+
+                    <img src="{{ item.productVariant.image.url }}"
+                         alt="{{ item.productVariant.product.name }}">
+
+
+                    <div class="item-info">
+
+                        <h5>
+                            {{ item.productVariant.product.name }}
+                        </h5>
+
+                        <p>
+                            Color: {{ item.productVariant.color }}
+                        </p>
+
+                        <p>
+                            Size: {{ item.productVariant.size }}
+                        </p>
+
+                        <h6>
+                            {{  item.price|floatformat:2 }} EGP
+                        </h6>
+
+
+                        <div class="quantity">
+
+                            <button type="button"
+                            class="qty-btn"
+                            onclick="decrementQty({{ item.id }})">
+                                -
+                            </button>
+                            <input type="number" id="product-qty-{{item.id}}" name="quantity" value="{{ item.quantity }}" min="1" readonly>
+                            <button type="button"
+                            class="qty-btn"
+                            onclick="incrementQty({{ item.id }})">
+                                +
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </form>
+                    <form method="post" action="{% url 'delete_product_from_cart' item.productVariant.id %}">
+                        {% csrf_token %}
+
+                        <button type="submit" class="remove-btn">
+                            <i class="bi bi-trash"></i>
+                        </button>
+
+                    </form>
+
+                </div>
+                
+
+
+                {% empty %}
+
+                <div class="empty-cart">
+
+                    <i class="bi bi-cart-x"></i>
+
+                    <h4>
+                        Your cart is empty
+                    </h4>
+
+                    <a href="{% url 'home' %}" class="shop-btn">
+                        Continue Shopping
+                    </a>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+
+        <div class="col-lg-4">
+
+            <div class="summary-box">
+
+            <h4>Order Summary</h4>
+
+            <div class="summary-row">
+                <span>Items</span>
+                <span>{{ cart_count }} items</span>
+            </div>
+
+            <div class="total-row">
+                <span>Subtotal</span>
+                <span class="total-price">
+                    {{ subtotal }} EGP
+                </span>
+            </div>
+
+            <label class="address-label">
+                Shipping Address
+            </label>
+
+            <form method="post" action="{% url 'add_order' %}">
+                {% csrf_token %}
+
+                <select name="address_id" class="form-select">
+                    {% for address in addresses %}
+                        <option value="{{ address.id }}">
+                            {{ address.city }} - {{ address.street }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <button type="submit" class="checkout-btn">
+                    Add Order
+                </button>
+
+            </form>
+
+        </div>
+            
+        </div>
+
+
+    </div>
+
+
+</div>
+
+
+
+<style>
+
+
+.cart-title{
+
+    color:#4e3629;
+
+    font-size:36px;
+
+    font-weight:700;
+
+}
+
+
+
+.cart-box{
+
+    background:white;
+
+    border-radius:25px;
+
+    padding:25px;
+
+    box-shadow:0 10px 30px rgba(0,0,0,.06);
+
+}
+
+
+
+.cart-item{
+
+    display:flex;
+    align-items:center;
+    gap:20px;
+
+    padding:22px;
+
+    border-radius:18px;
+
+    transition:.3s;
+
+    margin-bottom:15px;
+
+    border:1px solid #eee;
+}
+
+.cart-item:hover{
+
+    background:#fcfaf8;
+
+    box-shadow:0 6px 20px rgba(0,0,0,.05);
+
+}
+
+.cart-item img{
+
+    width:120px;
+
+    height:120px;
+
+    object-fit:cover;
+
+    border-radius:18px;
+
+}
+
+
+
+.item-info{
+
+    flex:1;
+
+}
+
+
+
+.item-info h5{
+
+    color:#4e3629;
+
+    font-weight:700;
+
+    font-size:22px;
+
+    margin-bottom:10px;
+
+}
+
+
+
+.item-info p{
+
+    margin:5px 0;
+
+    color:#8a7b6d;
+
+    font-size:15px;
+
+}
+
+
+
+.item-info h6{
+
+    color:#4e3629;
+
+    font-weight:700;
+
+     margin-top:15px;
+
+    font-size:22px;
+
+}
+
+
+
+.quantity{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:10px;
+
+    margin-top:10px;
+
+}
+
+
+
+.qty-btn{
+
+    width:36px;
+
+    height:36px;
+
+    border:none;
+
+    border-radius:10px;
+
+    background:#f3ece5;
+
+    font-size:20px;
+
+    transition:.3s;
+
+}
+
+.qty-btn:hover{
+
+    background:#4e3629;
+
+    color:white;
+
+}
+
+
+.quantity input{
+
+    width:55px;
+
+    text-align:center;
+
+    height: 38px;
+
+    font-weight:600;
+
+    border:1px solid #ddd;
+
+    border-radius:8px;
+
+}
+
+
+
+.remove-btn{
+
+    border:none;
+
+    color:#8b3a3a;
+
+    font-size:20px;
+
+    width:45px;
+
+    height:45px;
+
+    border-radius:12px;
+
+    background:#fff2f2;
+
+    transition:.3s;
+
+}
+
+.remove-btn:hover{
+
+    background:#dc3545;
+
+    color:white;
+
+}
+
+
+
+.summary-box{
+
+    background:#faf8f5;
+
+    padding:25px;
+
+    border-radius:25px;
+
+}
+
+
+
+.summary-box h4{
+
+    color:#4e3629;
+
+    font-weight:700;
+
+    margin-bottom:25px;
+
+}
+
+
+
+.summary-row,
+.total-row{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    margin-bottom:15px;
+    font-size:20px;
+    font-weight:500;
+    padding:12px 0;
+    color:#54483d;
+
+}
+
+
+
+.total-row{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    margin-top:25px;
+
+    padding-top:20px;
+
+    border-top:2px solid #e8ded5;
+
+    color:#4e3629;
+
+    font-size:22px;
+
+    font-weight:700;
+
+}
+
+
+.total-price{
+
+    font-size:24px;
+
+    font-weight:800;
+
+}
+
+
+
+.checkout-btn{
+
+    width:100%;
+
+    height:55px;
+
+    border:none;
+
+    border-radius:15px;
+
+    background:#4e3629;
+
+    color:white;
+
+    font-weight:600;
+
+    margin-top:20px;
+    
+    font-size:16px;
+
+}
+
+
+
+.checkout-btn:hover{
+
+    background:#6b4a35;
+
+}
+
+
+
+.empty-cart{
+
+    text-align:center;
+
+    padding:60px 20px;
+
+}
+
+
+
+.empty-cart i{
+
+    font-size:60px;
+
+    color:#c9b8a7;
+
+}
+
+
+
+.shop-btn{
+
+    display:inline-block;
+
+    margin-top:20px;
+
+    padding:12px 25px;
+
+    background:#4e3629;
+
+    color:white;
+
+    text-decoration:none;
+
+    border-radius:12px;
+
+}
+
+
+
+</style>
+
+<script>
+
+function incrementQty(id){
+    let input = document.getElementById("product-qty-" + id);
+    input.value = parseInt(input.value) + 1;
+    input.closest("form").submit();
+}
+
+function decrementQty(id){
+    let input = document.getElementById("product-qty-" + id);
+    if(parseInt(input.value) > 1){
+        input.value = parseInt(input.value) - 1;
+        input.closest("form").submit();
+    }
+}
+
+</script>
+
+{% endblock %}

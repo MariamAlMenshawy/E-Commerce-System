@@ -4,13 +4,121 @@
 {% block content %}
     <div class="container py-5">
 
-    <div class="text-center mb-5">
+    <div class="text-center mb-4">
         <h2 class="shop-title">New Collection</h2>
         <p class="shop-subtitle">
             Discover our latest products
         </p>
     </div>
+    <form method="GET" class="filter-box mb-5">
 
+    <div class="row g-2 align-items-end">
+
+        <div class="col-lg-3">
+            <label>Search</label>
+            <input type="text"
+                   class="form-control custom-input"
+                   name="search"
+                   placeholder="Search product..."
+                   value="{{ request.GET.search }}">
+        </div>
+
+        <div class="col-lg-4">
+
+            <label>Category</label>
+
+            <div class="gender-box d-flex flex-wrap gap-1">
+
+                <label>
+                    <input type="checkbox" name="gender" value="boys"
+                    {% if "boys" in selected_gender %}checked{% endif %}>
+                    Boys
+                </label>
+
+                <label>
+                    <input type="checkbox" name="gender" value="girls"
+                    {% if "girls" in selected_gender %}checked{% endif %}>
+                    Girls
+                </label>
+
+                <label>
+                    <input type="checkbox" name="gender" value="men"
+                    {% if "men" in selected_gender %}checked{% endif %}>
+                    Men
+                </label>
+
+                <label>
+                    <input type="checkbox" name="gender" value="women"
+                    {% if "women" in selected_gender %}checked{% endif %}>
+                    Women
+                </label>
+
+                <label>
+                    <input type="checkbox" name="gender" value="unisex"
+                    {% if "unisex" in selected_gender %}checked{% endif %}>
+                    Unisex
+                </label>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-2">
+
+            <label>Color</label>
+
+            <input type="text"
+                   class="form-control custom-input"
+                   name="color"
+                   placeholder="Color"
+                   value="{{ request.GET.color }}">
+
+        </div>
+
+        <div class="col-lg-1">
+
+            <label>Size</label>
+
+            <input type="text"
+                   class="form-control custom-input"
+                   name="size"
+                   placeholder="Size"
+                   value="{{ request.GET.size }}">
+
+        </div>
+
+        <div class="col-lg-2">
+
+            <label>Price</label>
+
+            <div class="d-flex gap-1">
+
+                <input type="number"
+                       class="form-control custom-input"
+                       name="min_price"
+                       placeholder="Min">
+
+                <input type="number"
+                       class="form-control custom-input"
+                       name="max_price"
+                       placeholder="Max">
+
+            </div>
+
+        </div>
+
+        <div class="text-center mt-3">
+
+            <button class="btn filter-btn">
+                Apply Filter
+            </button>
+
+        </div>
+
+
+    </div>
+
+</form>
     <div class="row g-4">
 
         {% for productVariant in productVariants %}
@@ -46,9 +154,6 @@
                                 {{ productVariant.price }} EGP
                             </span>
 
-                            <button class="cart-btn">
-                                <i class="bi bi-bag-plus"></i>
-                            </button>
 
                         </div>
 
@@ -169,6 +274,98 @@
 
 .product-link:hover{
     color:inherit;
+}
+.filter-box{
+
+    background:#fff;
+    padding:15px;
+    border-radius:20px;
+    box-shadow:0 8px 30px rgba(0,0,0,.06);
+
+}
+
+
+.filter-box label{
+
+    color:#4e3629;
+    font-size:15px;
+    font-weight:600;
+    margin-bottom:6px;
+
+}
+
+
+.custom-input{
+
+    height:45px;
+    border-radius:14px;
+    border:1px solid #e5ddd3;
+    padding:10px 15px;
+
+}
+
+
+.custom-input:focus{
+
+    border-color:#4e3629;
+    box-shadow:none;
+
+}
+
+
+
+.gender-box{
+
+    display:flex;
+    flex-wrap:nowrap;
+    gap:8px;
+
+}
+
+
+.gender-box label{
+
+    background:#f8f3ed;
+    padding:7px 10px;
+    border-radius:20px;
+    cursor:pointer;
+    font-size:14px;
+    font-weight:500;
+    display:flex;
+    align-items:center;
+    white-space:nowrap;
+    gap:5px;
+    width:auto;
+
+}
+
+
+.gender-box input{
+
+    width:15px;
+    height:15px;
+
+}
+
+
+
+.filter-btn{
+
+    background:#4e3629;
+    color:white;
+    padding:10px 35px;
+    border-radius:20px;
+    font-weight:600;
+    transition:.3s;
+
+}
+
+
+.filter-btn:hover{
+
+    background:#9c8a72;
+    color:white;
+
 }
 
 </style>

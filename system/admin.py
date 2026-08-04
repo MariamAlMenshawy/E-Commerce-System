@@ -1,5 +1,7 @@
 from django.contrib import admin
-from .models import Product,ProductVariant
+from .models import Product,ProductVariant,Coupon,Order
+from accounts.models import CustomUser
+
 # Register your models here.
 
 admin.site.site_header = "E-Commerce System"
@@ -28,3 +30,21 @@ class AddPoductVariant(admin.ModelAdmin):
 
 admin.site.register(ProductVariant,AddPoductVariant)
 
+admin.site.register(CustomUser)
+
+class AddCoupon(admin.ModelAdmin):
+    fields= ('code','discount_type','discount_value','expire_date','is_active','per_user_limit')
+    list_editable =  ('discount_type','discount_value','expire_date','is_active','per_user_limit')
+    list_display=  ('code','discount_type','discount_value','expire_date','is_active','per_user_limit')
+    list_filter =  ['code','discount_type','is_active']
+    search_fields =  ('code','discount_type','discount_value','is_active')
+
+admin.site.register(Coupon,AddCoupon)
+
+
+class UpdateOrder(admin.ModelAdmin):
+    list_display = ('id','user','status','created_at','updated_at')
+    list_editable = ('status',)
+    list_filter = ('status',)
+
+admin.site.register(Order,UpdateOrder)

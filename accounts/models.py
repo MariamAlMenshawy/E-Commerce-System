@@ -49,9 +49,34 @@ class PhoneNumbers(models.Model):
         return self.phone_number
     
 class ShippingAddresses(models.Model):
+    CITY_CHOICES = [
+        ('Cairo', 'Cairo'),
+        ('Giza', 'Giza'),
+        ('Dakahlia', 'Dakahlia'),
+        ('Damietta', 'Damietta'),
+        ('Alexandria', 'Alexandria'),
+        ('Sharkia', 'Sharkia'),
+        ('Qalyubia', 'Qalyubia'),
+        ('Beheira', 'Beheira'),
+        ('Menofia', 'Menofia'),
+        ('Fayoum', 'Fayoum'),
+        ('Minya', 'Minya'),
+        ('Asyut', 'Asyut'),
+        ('Sohag', 'Sohag'),
+        ('Beni Suef', 'Beni Suef'),
+        ('Red Sea', 'Red Sea'),
+        ('New Valley', 'New Valley'),
+        ('Luxor', 'Luxor'),
+        ('Qena', 'Qena'),
+        ('Aswan', 'Aswan'),
+        ('Ismailia', 'Ismailia'),
+        ('Suez', 'Suez'),
+        ('North Sinai', 'North Sinai'),
+        ('South Sinai', 'South Sinai'),
+    ]
     user = models.ForeignKey(CustomUser,on_delete=models.CASCADE,related_name='shipping_addresses')
     country = models.CharField(max_length=50)
-    city = models.CharField(max_length=50)
+    city = models.CharField(max_length=50,choices=CITY_CHOICES)
     street = models.CharField(max_length=255)
 
     def __str__(self):

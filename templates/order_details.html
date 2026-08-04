@@ -1,0 +1,947 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order Details{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+    <div class="order-header mb-4">
+        <div class="order-info">
+            <h2 class="cart-title">
+                Order #{{ order.id }}
+            </h2>
+            <p class="order-date">
+                Placed on {{ order.created_at }}
+            </p>
+            <span class="status-badge">
+                {{ order.status }}
+            </span>
+        </div>
+        <div class="order-actions">
+            {% if order.status == "pending" %}
+            <form method="post" action="{% url 'create_checkout' order.id %}">
+                {% csrf_token %}
+                <button type="submit" class="pay-btn">
+                    <i class="bi bi-credit-card"></i>
+                    Pay Now
+                </button>
+            </form>
+            {% endif %}
+            <form method="post" action="{% url 'delete_order' order.id %}">
+                {% csrf_token %}
+                <button type="submit" class="delete-order-btn">
+                    <i class="bi bi-trash"></i>
+                    Delete Order
+                </button>
+            </form>
+        </div>
+    </div>
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="cart-box">
+                <h4 class="section-title mb-4">
+                    Products
+                </h4>
+
+                {% for item in order_items %}
+
+
+                <div class="cart-item">
+
+
+                    <img src="{{ item.productVariant.image.url }}"
+                         alt="{{ item.productVariant.product.name }}">
+
+
+
+                    <div class="item-info">
+
+
+                        <h5>
+                            {{ item.productVariant.product.name }}
+                        </h5>
+
+
+                        <p>
+                            Color: {{ item.productVariant.color }}
+                        </p>
+
+
+                        <p>
+                            Size: {{ item.productVariant.size }}
+                        </p>
+
+
+                        <h6>
+                            {{ item.price|floatformat:2 }} EGP
+                        </h6>
+
+
+
+                        <form method="post" 
+                              action="{% url 'update_product_in_order' item.id %}">
+
+                            {% csrf_token %}
+
+
+                            <div class="quantity">
+
+
+                                <button type="button"
+                                        class="qty-btn"
+                                        onclick="decrementQty({{ item.id }})">
+                                    -
+                                </button>
+
+
+
+                                <input type="number"
+                                       id="product-qty-{{ item.id }}"
+                                       name="quantity"
+                                       value="{{ item.quantity }}"
+                                       min="1"
+                                       readonly>
+
+
+
+                                <button type="button"
+                                        class="qty-btn"
+                                        onclick="incrementQty({{ item.id }})">
+                                    +
+                                </button>
+
+
+                            </div>
+
+
+                        </form>
+
+
+                    </div>
+                    <form method="post" 
+                          action="{% url 'delete_product_from_order' item.id %}">
+
+                        {% csrf_token %}
+
+
+                        <button type="submit" class="remove-btn">
+
+                            <i class="bi bi-trash"></i>
+
+                        </button>
+
+
+                    </form>
+
+
+                </div>
+
+                {% empty %}
+                <div class="empty-cart">
+
+                    <h4>
+                        No products found
+                    </h4>
+
+                </div>
+
+
+                {% endfor %}
+
+            </div>
+        </div>
+        <div class="col-lg-4">
+
+
+            <div class="summary-box">
+
+
+                <h4>
+                    Order Summary
+                </h4>
+                <div class="summary-row">
+
+                    <span>
+                        Items
+                    </span>
+
+
+                    <span>
+                        {{ order.items_count }}
+                    </span>
+                </div>
+                <div class="summary-row">
+
+                    <span>
+                        Subtotal
+                    </span>
+
+
+                    <span>
+                        {{ subtotal }} EGP
+                    </span>
+
+
+                </div>
+                <div class="summary-row">
+
+                    <span>
+                        Shipping price
+                    </span>
+
+
+                    <span>
+                        {{ order.shipping_price }} EGP
+                    </span>
+                </div>
+                <div class="total-row">
+                    <span>
+                        Total
+                    </span>
+                    <span class="total-price">
+                        {{ total }} EGP
+                    </span>
+                </div>
+                <div class="coupon-box mt-4">
+                    <h5>
+                        Apply Coupon
+                    </h5>
+                    <form method="POST" action="{% url 'add_coupon' order.id %}">
+                        {% csrf_token %}
+                        <div class="coupon-input">
+                            <input type="text"
+                                   name="coupon_code"
+                                   placeholder="Enter coupon code"
+                                   class="form-control"
+                                   required>
+                            <button type="submit" class="coupon-btn">
+                                Apply
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                {% if discount %}
+
+                <div class="summary-row discount">
+
+                    <span>
+                        Discount
+                    </span>
+
+                    <span>
+                        - {{ discount }} EGP
+                    </span>
+
+                </div>
+
+                {% endif %}
+
+
+            {% if discount %}
+
+                <div class="price-details mt-4">
+
+
+                    <h5>
+                        Price Details
+                    </h5>
+
+
+
+                    <div class="summary-row">
+
+                        <span>
+                            Original Price
+                        </span>
+
+
+                        <span>
+                            {{ subtotal }} EGP
+                        </span>
+
+                    </div>
+
+
+                    <div class="summary-row discount">
+
+                        <span>
+                            Coupon Discount
+                        </span>
+
+
+                        <span>
+                            - {{ discount }} EGP
+                        </span>
+
+                    </div>
+
+
+
+
+                    <div class="summary-row">
+
+                        <span>
+                            Shipping Fee
+                        </span>
+
+
+                        <span>
+                            {{ order.shipping_price }} EGP
+                        </span>
+
+                    </div>
+
+
+
+                </div>
+
+
+
+
+                <div class="total-row">
+
+                    <span>
+                        Total
+                    </span>
+
+
+                    <span class="total-price">
+
+                        {{ total_after_discount }} EGP
+
+                    </span>
+                    {% endif %}
+
+
+                </div>
+
+
+            </div>
+
+
+
+
+            <!-- Address -->
+
+
+            <div class="summary-box mt-4">
+
+
+                <h4>
+                    Shipping Address
+                </h4>
+
+
+                <p class="address-text">
+
+                    {{ order.shipping_address.city }} -
+                    {{ order.shipping_address.street }}
+
+                </p>
+
+
+            </div>
+
+
+
+        </div>
+
+
+    </div>
+
+
+</div>
+
+
+
+
+
+
+<style>
+
+
+body{
+    background:#f7f4f1;
+}
+
+
+
+/* Header */
+
+
+.order-header{
+
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    margin-bottom:30px;
+
+}
+
+
+.cart-title{
+
+    color:#4e3629;
+    font-size:36px;
+    font-weight:700;
+
+}
+
+
+
+.order-date{
+
+    color:#8a7b6d;
+    margin:10px 0;
+
+}
+
+
+
+.status-badge{
+
+    display:inline-block;
+
+    background:#f3ece5;
+    color:#4e3629;
+
+    padding:10px 22px;
+
+    border-radius:12px;
+
+    font-weight:700;
+
+    text-transform:capitalize;
+
+}
+
+
+
+
+/* Buttons */
+
+
+.order-actions{
+
+    display:flex;
+    gap:12px;
+    align-items:center;
+
+    margin-top:25px;
+
+}
+
+
+
+.pay-btn{
+
+    background:#4e3629;
+
+    color:white;
+
+    border:none;
+
+    padding:12px 25px;
+
+    border-radius:15px;
+
+    font-weight:600;
+
+    transition:.3s;
+
+}
+
+
+
+.pay-btn:hover{
+
+    background:#6b4b38;
+
+}
+
+
+
+
+
+.delete-order-btn{
+
+
+    background:rgb(105, 3, 3);
+
+    color:#fffafa;
+
+    border:1px solid #700510;
+
+    padding:12px 25px;
+
+    border-radius:15px;
+
+    font-weight:600;
+
+    transition:.3s;
+
+}
+
+
+
+.delete-order-btn:hover{
+
+    background:#bf5d66;
+
+    color:white;
+
+}
+
+
+
+
+
+/* Products */
+
+
+.cart-box{
+
+    background:white;
+
+    border-radius:25px;
+
+    padding:25px;
+
+    box-shadow:0 10px 30px rgba(0,0,0,.06);
+
+}
+
+
+
+.section-title{
+
+    color:#4e3629;
+
+    font-weight:700;
+
+}
+
+
+
+
+.cart-item{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:20px;
+
+    padding:22px;
+
+    border:1px solid #eee;
+
+    border-radius:18px;
+
+    margin-bottom:15px;
+
+}
+
+
+
+.cart-item img{
+
+    width:120px;
+
+    height:120px;
+
+    object-fit:cover;
+
+    border-radius:18px;
+
+}
+
+
+
+
+.item-info{
+
+    flex:1;
+
+}
+
+
+
+.item-info h5{
+
+    color:#4e3629;
+
+    font-size:21px;
+
+    font-weight:700;
+
+}
+
+
+
+.item-info p{
+
+    color:#8a7b6d;
+
+    margin:5px 0;
+
+}
+
+
+
+.item-info h6{
+
+    color:#4e3629;
+
+    font-size:20px;
+
+    font-weight:700;
+
+}
+
+
+
+
+
+/* Quantity */
+
+
+.quantity{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:10px;
+
+    margin-top:10px;
+
+}
+
+
+
+.qty-btn{
+
+    width:36px;
+
+    height:36px;
+
+    border:none;
+
+    border-radius:10px;
+
+    background:#f3ece5;
+
+    font-size:20px;
+
+}
+
+
+
+.qty-btn:hover{
+
+    background:#4e3629;
+
+    color:white;
+
+}
+
+
+
+.quantity input{
+
+    width:55px;
+
+    text-align:center;
+
+    height:38px;
+
+    border:1px solid #ddd;
+
+    border-radius:8px;
+
+}
+
+
+
+
+.remove-btn{
+
+    width:45px;
+
+    height:45px;
+
+    border:none;
+
+    border-radius:12px;
+
+    background:#fff2f2;
+
+    color:#dc3545;
+
+    font-size:20px;
+
+}
+
+
+
+.remove-btn:hover{
+
+    background:#dc3545;
+
+    color:white;
+
+}
+
+
+
+
+/* Summary */
+
+
+.summary-box{
+
+    background:white;
+
+    padding:25px;
+
+    border-radius:25px;
+
+    box-shadow:0 10px 30px rgba(0,0,0,.06);
+
+}
+
+
+
+.summary-box h4{
+
+    color:#4e3629;
+
+    font-weight:700;
+
+    margin-bottom:25px;
+
+}
+
+
+
+
+.summary-row{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    padding:12px 0;
+
+    color:#54483d;
+
+    font-size:18px;
+
+}
+
+
+
+.discount span:last-child{
+
+    color:#198754;
+
+}
+
+
+
+
+.total-row{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    border-top:2px solid #e8ded5;
+
+    margin-top:20px;
+
+    padding-top:20px;
+
+    color:#4e3629;
+
+    font-size:22px;
+
+    font-weight:700;
+
+}
+
+
+
+.total-price{
+
+    font-size:25px;
+
+}
+
+
+
+
+
+/* Coupon */
+
+
+.coupon-box{
+
+    border-top:1px solid #eee;
+
+    padding-top:20px;
+
+}
+
+
+
+.coupon-box h5{
+
+    color:#4e3629;
+
+    font-weight:700;
+
+}
+
+
+
+.coupon-input{
+
+    display:flex;
+
+    gap:10px;
+
+}
+
+
+
+.coupon-input input{
+
+    border-radius:12px;
+
+}
+
+
+
+.coupon-btn{
+
+    background:#4e3629;
+
+    color:white;
+
+    border:none;
+
+    border-radius:12px;
+
+    padding:10px 20px;
+
+}
+
+
+
+
+
+/* Address */
+
+
+.address-text{
+
+    color:#8a7b6d;
+
+    line-height:1.8;
+
+}
+
+
+
+
+
+.empty-cart{
+
+    text-align:center;
+
+    padding:50px;
+
+    color:#8a7b6d;
+
+}
+
+
+
+
+
+@media(max-width:768px){
+
+
+.order-header{
+
+    flex-direction:column;
+
+    gap:20px;
+
+}
+
+
+
+.order-actions{
+
+    margin-top:0;
+
+}
+
+
+
+.cart-item{
+
+    flex-direction:column;
+
+    text-align:center;
+
+}
+
+
+}
+
+</style>
+
+
+
+
+
+<script>
+
+
+function incrementQty(id){
+
+    let input = document.getElementById("product-qty-" + id);
+
+    input.value = parseInt(input.value) + 1;
+
+    input.closest("form").submit();
+
+}
+
+
+
+function decrementQty(id){
+
+    let input = document.getElementById("product-qty-" + id);
+
+
+    if(parseInt(input.value) > 1){
+
+        input.value = parseInt(input.value) - 1;
+
+        input.closest("form").submit();
+
+    }
+
+}
+
+
+</script>
+
+
+{% endblock %}

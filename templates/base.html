@@ -281,7 +281,24 @@
             text-decoration: none;
             font-weight: bold;
         }
-        
+        .cart-icon{
+            position:relative;
+        }
+
+        .cart-badge{
+            position:absolute;
+            top:-8px;
+            right:-10px;
+            background:#4e3629;
+            color:white;
+            width:20px;
+            height:20px;
+            border-radius:50%;
+            font-size:12px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+        }
         @media(max-width: 850px){
             .navbar {
                 width: 95%;
@@ -304,15 +321,16 @@
             <a href="{% url 'home' %}" class="nav-logo">E-Commerce System</a>
             <div class="nav-links">
                 <a href="{% url 'home' %}" class="{% if request.path == '/' %}active{% endif %}">Shop</a>
-                <a href="#" class="{% if 'categories' in request.path %}active{% endif %}">Categories</a>
-                <a href="#" class="{% if 'orders' in request.path %}active{% endif %}">My Orders</a>
+                <a href="{% url 'categories' %}" class="{% if 'categories' in request.path %}active{% endif %}">Categories</a>
+                <a href="{% url 'show_orders' %}" class="{% if 'orders' in request.path %}active{% endif %}">My Orders</a>
             </div>
 
             <div class="nav-actions">
-                <a href="#" title="Favorites"><i class="bi bi-heart"></i></a>
-                <a href="#" title="Cart" class="position-relative">
-                    <i class="bi bi-bag"></i>
-                    <span class="badge text-white">0</span>
+                <a href="{% url 'show_cart' %}" class="cart-icon">
+                    <i class="bi bi-cart3"></i>
+                        <span class="cart-badge">
+                            {{ cart_count }}
+                        </span>
                 </a>
                 {% if user.is_authenticated %}
                     <div class="nav-profile dropdown">
@@ -348,6 +366,24 @@
             </div>
         </div>
     {% endblock %}
+    {% if messages %}
+
+    {% for message in messages %}
+
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+
+            {{ message }}
+
+            <button type="button" 
+                    class="btn-close" 
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+
+    {% endfor %}
+
+{% endif %}
 
     <div class="container main-container">
         {% block content %}

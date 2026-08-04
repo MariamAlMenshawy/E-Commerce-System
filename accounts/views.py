@@ -4,6 +4,8 @@ from .forms import SignUpForm,UserForm,PhoneForm,AddressForm,PhoneFormSet,Addres
 from django.contrib.auth import login as auth_login, logout 
 from django.views import View
 from .models import PhoneNumbers,ShippingAddresses
+from django.contrib.auth.views import LoginView
+from system.views import merge_session_cart
 
 # Create your views here.
 
@@ -14,9 +16,17 @@ def signup(request):
         if form.is_valid():
             user = form.save()
             auth_login(request,user)
+            merge_session_cart(request)
             return redirect('home')
         
     return render(request,'signup.html',{'form':form})
+
+class CustomLoginView(LoginView):
+    template_name = 'login.html'
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        merge_session_cart(self.request)
+        return response
 
 def logOut(request):
     logout(request)

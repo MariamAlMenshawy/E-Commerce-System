@@ -13,7 +13,7 @@
                     <img src="{{ productVariant.image.url }}" >
                 </div>
             </div>
-            <form method="post" class="col-lg-7">
+            <form method="post" action="{% url 'addToCart' productVariant.id %}" class="col-lg-7">
                 {% csrf_token %}
                 <span class="category-badge">
                     {{ productVariant.product.gender }}
@@ -72,15 +72,11 @@
                     </div>
                 </div>
                 <div class="action-buttons">
-                    <button type="submit"
-                    class="cart-btn">
+                    <button type="submit" class="cart-btn">
                         <i class="bi bi-bag-plus"></i>
                         Add To Cart
                     </button>
-                    <button type="button"
-                    class="wish-btn">
-                        <i class="bi bi-heart"></i>
-                    </button>
+                    
                 </div>
             </form>
         </div>
@@ -250,6 +246,7 @@
 .wish-btn:hover{
     background:#e7ddd4;
 }
+
 </style>
 
 <script>

@@ -1,0 +1,297 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Orders{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <h2 class="orders-title mb-4">
+        My Orders
+    </h2>
+
+
+    <div class="row g-4">
+
+
+        {% for order in orders %}
+
+        <div class="col-lg-6">
+
+            <div class="order-card">
+
+
+                <div class="order-header">
+
+                    <h5>
+                        Order #{{ order.id }}
+                    </h5>
+
+                    <span class="status">
+                        {{ order.status }}
+                    </span>
+
+                </div>
+
+
+                <div class="order-info">
+
+
+                    <div class="info-row">
+
+                        <span>
+                            Date
+                        </span>
+
+                        <span>
+                            {{ order.created_at|date:"d M Y" }}
+                        </span>
+
+                    </div>
+
+
+
+                    <div class="info-row">
+
+                        <span>
+                            Items
+                        </span>
+
+                        <span>
+                            {{ order.items_count }}
+                        </span>
+
+                    </div>
+
+
+
+                    <div class="info-row total">
+
+                        <span>
+                            Total
+                        </span>
+
+                        <span>
+                            {{ order.total_price }} EGP
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+
+
+                <a href="{% url 'order_details' order.id %}" class="details-btn">
+                    View Details
+                </a>
+
+
+            </div>
+
+        </div>
+
+
+        {% empty %}
+
+
+        <div class="empty-orders">
+
+            <i class="bi bi-box-seam"></i>
+
+            <h4>
+                You don't have any orders yet
+            </h4>
+
+            <a href="{% url 'home' %}" class="shop-btn">
+                Start Shopping
+            </a>
+
+        </div>
+
+
+        {% endfor %}
+
+
+    </div>
+
+
+</div>
+
+
+
+<style>
+
+
+.orders-title{
+
+    color:#4e3629;
+
+    font-size:36px;
+
+    font-weight:700;
+
+}
+
+
+
+.order-card{
+
+    background:white;
+
+    border-radius:25px;
+
+    padding:25px;
+
+    box-shadow:0 10px 30px rgba(0,0,0,.06);
+
+}
+
+
+
+.order-header{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    margin-bottom:20px;
+
+}
+
+
+
+.order-header h5{
+
+    color:#4e3629;
+
+    font-weight:700;
+
+}
+
+
+
+.status{
+
+    background:#f3ece5;
+
+    color:#4e3629;
+
+    padding:7px 15px;
+
+    border-radius:20px;
+
+    font-size:14px;
+
+}
+
+
+
+.info-row{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    color:#756658;
+
+    margin-bottom:15px;
+
+}
+
+
+
+.total{
+
+    border-top:1px solid #eee;
+
+    padding-top:15px;
+
+    color:#4e3629;
+
+    font-size:18px;
+
+    font-weight:700;
+
+}
+
+
+
+.details-btn{
+
+    display:block;
+
+    text-align:center;
+
+    margin-top:20px;
+
+    padding:12px;
+
+    background:#4e3629;
+
+    color:white;
+
+    text-decoration:none;
+
+    border-radius:12px;
+
+}
+
+
+
+.details-btn:hover{
+
+    background:#6b4a35;
+
+}
+
+
+
+.empty-orders{
+
+    text-align:center;
+
+    width:100%;
+
+    padding:60px;
+
+}
+
+
+
+.empty-orders i{
+
+    font-size:60px;
+
+    color:#c9b8a7;
+
+}
+
+
+
+.shop-btn{
+
+    display:inline-block;
+
+    margin-top:20px;
+
+    padding:12px 25px;
+
+    background:#4e3629;
+
+    color:white;
+
+    text-decoration:none;
+
+    border-radius:12px;
+
+}
+
+
+</style>
+
+
+{% endblock %}
