@@ -16,7 +16,7 @@
             <form method="post" action="{% url 'addToCart' productVariant.id %}" class="col-lg-7">
                 {% csrf_token %}
                 <span class="category-badge">
-                    {{ productVariant.product.gender }}
+                    {{ productVariant.product.category }}
                 </span>
                 <h2 class="product-title">
                     {{ productVariant.product.name }}

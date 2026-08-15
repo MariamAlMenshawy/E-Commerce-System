@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Product,ProductVariant,Coupon,Order
+from .models import Category, Product,ProductVariant,Coupon,Order,OrderItem
 from accounts.models import CustomUser
 
 # Register your models here.
@@ -9,15 +9,19 @@ admin.site.site_header = "E-Commerce System"
 class InlineProductVariant(admin.TabularInline):
     model = ProductVariant
     
+class AddCategory(admin.ModelAdmin):
+    list_display = ('id', 'name', 'image')
+
+admin.site.register(Category,AddCategory)
 
 class AddPoduct(admin.ModelAdmin):
     inlines = [InlineProductVariant]
-    fields = ('name','description','gender')
+    fields = ('name','description','category')
     list_display_links = ['name']
-    list_editable =  ('description','gender')
-    list_display=  ('name','description','gender')
-    list_filter =  ['gender']
-    search_fields =  ('name','description','gender')
+    list_editable =  ('description','category')
+    list_display=  ('name','description','category')
+    list_filter =  ['category']
+    search_fields =  ('name','description','category')
 
 admin.site.register(Product,AddPoduct)
 
@@ -42,9 +46,15 @@ class AddCoupon(admin.ModelAdmin):
 admin.site.register(Coupon,AddCoupon)
 
 
+class OrderItemInline(admin.TabularInline):
+    model = OrderItem
+    extra = 0
+    readonly_fields = ('productVariant','quantity','price')
+    
 class UpdateOrder(admin.ModelAdmin):
     list_display = ('id','user','status','created_at','updated_at')
     list_editable = ('status',)
     list_filter = ('status',)
+    inlines = [OrderItemInline]
 
 admin.site.register(Order,UpdateOrder)

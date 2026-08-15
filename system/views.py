@@ -5,7 +5,7 @@ from django.db.models import Q
 from django.shortcuts import redirect, render,get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.conf import settings
-from .models import Product,ProductVariant,Cart,CartItem,Order,OrderItem,Coupon
+from .models import Category,Product,ProductVariant,Cart,CartItem,Order,OrderItem,Coupon
 from accounts.models import ShippingAddresses
 from django.utils import timezone
 from django.contrib.auth import login,authenticate
@@ -16,7 +16,7 @@ from django.db import transaction
 
 def home(request):
     search = request.GET.get("search")
-    gender = request.GET.getlist("gender")
+    category = request.GET.getlist("category")
     color = request.GET.get("color")
     size = request.GET.get("size")
     min_price = request.GET.get("min_price")
@@ -25,8 +25,8 @@ def home(request):
     filters = Q()
     if search:
         filters &= Q(product__name__icontains=search)
-    if gender:
-        filters &= Q(product__gender__in=gender)
+    if category:
+        filters &= Q(product__category__name__in=category)
     if color:
         filters &= Q(color__iexact=color)
     if size:
@@ -36,8 +36,9 @@ def home(request):
     if max_price:
         filters &= Q(price__lte=max_price)  
 
-    productVariants = (ProductVariant.objects.select_related('product').filter(filters).order_by('-id'))
-    return render(request,'home.html',{'productVariants':productVariants,'selected_gender': gender})
+    categories = Category.objects.all()
+    productVariants = (ProductVariant.objects.select_related('product').filter(filters,is_active=True).order_by('-id'))
+    return render(request,'home.html',{'productVariants':productVariants,'selected_category': category, 'categories': categories})
 
 
 def product_details(request,productVariant_id):
@@ -61,13 +62,7 @@ def product_details(request,productVariant_id):
 
 
 def categories(request):
-    categories = [
-        {'name': 'Boys','image':settings.MEDIA_URL+'gender/boys.png','gender':'boys'},
-        {'name': 'Girls','image': settings.MEDIA_URL+'gender/girls.png','gender':'girls'}, 
-        {'name': 'Men','image': settings.MEDIA_URL+'gender/men.png','gender':'men'}, 
-        {'name': 'Women','image': settings.MEDIA_URL+'gender/women.png','gender':'women'},
-        {'name': 'Unisex','image': settings.MEDIA_URL+'gender/unisex.png','gender':'unisex'},
-    ]
+    categories = Category.objects.all()
     return render(request,'categories.html',{'categories':categories})
 
 def addToCart(request,productVariant_id):
@@ -75,14 +70,25 @@ def addToCart(request,productVariant_id):
         variant = get_object_or_404(ProductVariant,pk=productVariant_id)
         quantity = int(request.POST.get('quantity',1))
 
+        if quantity > variant.stock:
+            messages.error(request,f"Only {variant.stock} items are available.")
+            return redirect('product_details', productVariant_id=variant.id)
+
         if request.user.is_authenticated:
             cart, created=Cart.objects.get_or_create(user=request.user)
             cart_item, created = CartItem.objects.get_or_create(cart=cart,productVariant=variant,defaults={
                 'quantity':quantity,
                 'price':variant.price
             })
+
             if not created:
-                cart_item.quantity += quantity
+                new_quantity = cart_item.quantity + quantity
+
+                if new_quantity > variant.stock:
+                    messages.error(request,f"Only {variant.stock} items are available.")
+                    return redirect('product_details', productVariant_id=variant.id)
+
+                cart_item.quantity = new_quantity
                 cart_item.save()
 
         else:    # مش عامل login
@@ -132,6 +138,11 @@ def update_product_in_cart(request,productVariant_id):
         quantity = int(request.POST.get('quantity'))
         cart=Cart.objects.get(user=request.user)
         item = CartItem.objects.get(cart=cart,productVariant=variant)
+
+        if quantity > variant.stock:
+            messages.error(request,f"Only {variant.stock} items are available.")
+            return redirect('show_cart')
+
         item.quantity = quantity
         item.save()
     return redirect('show_cart')
@@ -164,6 +175,12 @@ def add_order(request):
         total = 0 
         items_count = 0 
         for item in cart_items:
+
+            if item.quantity > item.productVariant.stock:
+                messages.error(request,f"{item.productVariant.product.name} has only "
+                    f"{item.productVariant.stock} items available.")
+                return redirect("show_cart")
+            
             order_item = OrderItem.objects.create(
                 order=order,
                 productVariant=item.productVariant,
@@ -198,9 +215,17 @@ def order_details(request,order_id):
 @login_required
 def update_product_in_order(request, item_id):
     item = get_object_or_404(OrderItem,id=item_id,order__user=request.user)
+    if item.order.status != "pending":
+        messages.error(request,"You can't modify a paid order.")
+        return redirect('order_details',order_id=item.order.id)
 
     if request.method == "POST":
         quantity = int(request.POST.get('quantity'))
+
+        if quantity > item.productVariant.stock:
+            messages.error(request,f"Only {item.productVariant.stock} items are available.")
+            return redirect('order_details',order_id=item.order.id)
+
         item.quantity = quantity
         item.save()
 
@@ -214,11 +239,14 @@ def update_product_in_order(request, item_id):
 
 @login_required 
 def delete_product_from_order(request,item_id):
-    if request.method == "POST":
-        item = get_object_or_404(OrderItem,id=item_id,order__user=request.user)
-        order = item.order
-        item.delete()
+    item = get_object_or_404(OrderItem,id=item_id,order__user=request.user)
+    order = item.order
+    if item.order.status != "pending":
+        messages.error(request,"You can't delete a paid order.")
+        return redirect('order_details',order_id=item.order.id)
 
+    if request.method == "POST":
+        item.delete()
         order.items_count = sum(i.quantity for i in order.items.all())
         order.total_price = sum(i.price * i.quantity for i in order.items.all())
         order.save()
@@ -230,6 +258,10 @@ def delete_product_from_order(request,item_id):
 def add_coupon(request, order_id):
     order = get_object_or_404(Order,user=request.user,id=order_id)
     if request.method == "POST":
+        if order.status != "pending":
+            messages.error(request, "Coupon can't be applied to this order.")
+            return redirect("order_details", order_id=order.id)
+        
         coupon_code = request.POST.get("coupon_code")
 
         if order.coupon:     #لو الاوردر عنده كوبون اصلا
@@ -245,10 +277,6 @@ def add_coupon(request, order_id):
                 
         if coupon.expire_date < timezone.now():
             messages.error(request,"Coupon expired")
-            return redirect("order_details", order_id=order.id)
-
-        if order.status != "pending":
-            messages.error(request, "Coupon can't be applied to this order.")
             return redirect("order_details", order_id=order.id)
 
         used_count = Order.objects.filter(user=request.user,coupon=coupon).count()
@@ -326,7 +354,12 @@ def payment_success(request):
                 )
                 if productVariant.stock >= item.quantity:
                     productVariant.stock -= item.quantity
+
+                    if productVariant.stock == 0:
+                        productVariant.is_active = False
+
                     productVariant.save()
+                
                 else:
                     return render(request,"payment_cancel.html")
             order.status = "paid"

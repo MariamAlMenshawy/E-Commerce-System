@@ -20,11 +20,11 @@
 
     <div class="category-item">
 
-        <a href="{% url 'home' %}?gender={{ category.gender }}" class="category-link">
+        <a href="{% url 'home' %}?category={{ category.name }}" class="category-link">
 
             <div class="category-card">
 
-                <img src="{{ category.image }}" alt="{{ category.name }}">
+                <img src="{{ category.image.url }}" alt="{{ category.name }}">
 
                 <div class="overlay">
                     <h3>{{ category.name }}</h3>

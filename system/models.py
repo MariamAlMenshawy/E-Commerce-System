@@ -21,18 +21,19 @@ class Coupon(models.Model):
         return self.code
 
 
+class Category(models.Model):
+    name = models.CharField(max_length=50, unique=True)
+    image = models.ImageField(upload_to='gender/',default='product_images/image.jpg')
+
+    def __str__(self):
+        return self.name
+
+    
 class Product(models.Model):
-    GENDER_CHOICES = [
-        ('boys', 'Boys'),
-        ('girls', 'Girls'),
-        ('unisex', 'Unisex'),
-        ('men', 'Men'),
-        ('women','Women')
-    ]
     name=models.CharField(max_length=50)
     description=models.TextField()
-    gender=models.CharField(max_length=10,choices=GENDER_CHOICES)
-    
+    category=models.ForeignKey(Category,on_delete=models.CASCADE,related_name='products')    
+
     def __str__(self):
         return self.name
     
@@ -43,6 +44,13 @@ class ProductVariant(models.Model):
     size=models.CharField(max_length=10)
     price = models.DecimalField(max_digits=10, decimal_places=2)
     stock=models.PositiveBigIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+    def save(self, *args, **kwargs):
+        if self.stock > 0:
+            self.is_active = True
+        elif self.stock == 0:
+            self.is_active = False
+        super().save(*args, **kwargs)
 
 class Order(models.Model):
     STATUS_CHOICES = [
